@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>5 0613 12 03 – Szoftverfejlesztő és -tesztelő | Alapismeretek</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f0f2f5;color:#1a1a1a}
+.top-bar{background:#0f1e3d;color:#fff;padding:14px 24px}
+.top-bar h1{font-size:18px;font-weight:700}
+.top-bar p{font-size:13px;opacity:.7;margin-top:2px}
+.wrap{max-width:780px;margin:0 auto;padding:1.5rem 1rem 3rem}
+.sbar{display:flex;gap:10px;margin:1.25rem 0;flex-wrap:wrap;align-items:center}
+.pbar{flex:1;min-width:180px;height:8px;background:#ddd;border-radius:4px}
+.pfill{height:8px;background:#1e5fa8;border-radius:4px;transition:width .4s}
+.pill{font-size:13px;padding:4px 14px;border-radius:20px;font-weight:600;white-space:nowrap}
+.ok{background:#d4edda;color:#1a6b30}.no{background:#f8d7da;color:#8b1a1a}.rem{background:#e2e8f0;color:#3a4a5a}
+.card{background:#fff;border:1px solid #dce3ed;border-radius:10px;padding:1.5rem;margin-bottom:1.25rem}
+.qnum{font-size:12px;font-weight:700;color:#1e5fa8;letter-spacing:.5px;margin-bottom:8px;text-transform:uppercase}
+.qtext{font-size:17px;line-height:1.6;margin-bottom:1rem;color:#1a1a1a}
+.opts{display:flex;flex-direction:column;gap:7px}
+.opt{display:flex;align-items:flex-start;gap:12px;padding:13px 16px;border:1.5px solid #dce3ed;border-radius:8px;cursor:pointer;font-size:16px;user-select:none;transition:background .12s}
+.opt:hover:not(.locked){background:#f0f4fb;border-color:#b0c4e0}
+.opt.correct{background:#d4edda;border-color:#3a9e5f;color:#1a5c2a;font-weight:600}
+.opt.wrong{background:#f8d7da;border-color:#d9534f;color:#7a1a1a;font-weight:600}
+.opt.reveal{background:#d4edda;border-color:#3a9e5f;color:#1a5c2a;opacity:.65}
+.oic{font-size:15px;width:22px;flex-shrink:0;text-align:center;margin-top:1px}
+.exp{margin-top:14px;border-radius:8px;overflow:hidden;display:none}
+.exp.show{display:block}
+.exph{padding:10px 16px;font-size:14px;font-weight:700}
+.exp.eok .exph{background:#d4edda;color:#1a5c2a}
+.exp.eno .exph{background:#f8d7da;color:#7a1a1a}
+.expb{padding:12px 16px;font-size:14px;color:#333;line-height:1.75;background:#f7f9fc;border-top:1px solid #dce3ed}
+.expb .ws{margin-top:10px;padding-top:10px;border-top:1px dashed #ccc;font-size:13px;color:#444}
+.result{text-align:center;padding:2.5rem 1.5rem;background:#fff;border:1px solid #dce3ed;border-radius:10px;margin-top:1.5rem;display:none}
+.result h2{font-size:26px;font-weight:700;margin-bottom:10px}
+.result p{color:#555;font-size:16px}
+.rbtn{margin-top:1.5rem;padding:12px 32px;border:1.5px solid #aaa;border-radius:8px;background:transparent;color:#333;cursor:pointer;font-size:15px;font-weight:600}
+.rbtn:hover{background:#f0f0f0}
+</style>
+</head>
+<body>
+<div class="top-bar">
+  <h1>5 0613 12 03 – Szoftverfejlesztő és -tesztelő</h1>
+  <p>I. tesztfeladatsor – Információtechnológiai alapismeretek | 25 feladat | 60 pont</p>
+</div>
+<div class="wrap">
+  <div class="sbar">
+    <div class="pbar"><div class="pfill" id="prog" style="width:0%"></div></div>
+    <span class="pill ok" id="sc-ok">0 helyes</span>
+    <span class="pill no" id="sc-no">0 helytelen</span>
+    <span class="pill rem" id="sc-rem">25 maradt</span>
+  </div>
+  <div id="qlist"></div>
+  <div class="result" id="result">
+    <h2 id="rtitle"></h2><p id="rsub"></p>
+    <button class="rbtn" onclick="restart()">↺ Újrakezdés</button>
+  </div>
+</div>
+<script>
+var QS=[
+  {
+    q:'Melyik eszközzel lehet egy kapcsolási rajz alapján leggyorsabban kísérleti áramkört építeni?',
+    opts:['Próbapanel','Oszcilloszkóp','Forrasztópáka','Csavarhúzó'],ans:0,
+    exp:'A <strong>próbapanel</strong> (breadboard) forrasztás nélkül, rugókon fogja az alkatrészeket — bármikor átépíthető, ezért kísérleti áramkörökhöz ideális és a leggyorsabb megoldás.',
+    wrong_exp:'<strong>Oszcilloszkóp:</strong> mérőeszköz, nem építőeszköz. <strong>Forrasztópáka:</strong> végleges áramkörökhöz való, lassabb és nehezebben módosítható. <strong>Csavarhúzó:</strong> nem alkalmas áramkörépítésre.'
+  },
+  {
+    q:'Milyen jelölés utal egy LED-re a kapcsolási rajzon?',
+    opts:['Két párhuzamos vonal','Körben áthúzott vonal','Téglalap','Háromszögből induló nyíl'],ans:3,
+    exp:'A LED (Light Emitting Diode) jelölése egy dióda szimbólum (háromszög + záró vonal) <strong>amelyből nyilak mutatnak kifelé</strong>, jelezve a kibocsátott fényt.',
+    wrong_exp:'<strong>Két párhuzamos vonal:</strong> kondenzátor jelölése. <strong>Körben áthúzott vonal:</strong> nem standard LED-jelölés (de néha a sor fizikai komponens jelölése). <strong>Téglalap:</strong> ellenállás vagy IC jelölése.'
+  },
+  {
+    q:'Melyik parancs listázza a könyvtár tartalmát Linux alatt?',
+    opts:['ls','pwd','cat','touch'],ans:0,
+    exp:'A <code><strong>ls</strong></code> (list) parancs listázza az aktuális könyvtár tartalmát. Az <code>ls -l</code> részletes nézetet, az <code>ls -a</code> rejtett fájlokat is mutat.',
+    wrong_exp:'<strong>pwd:</strong> az aktuális könyvtár útvonalát mutatja. <strong>cat:</strong> fájl tartalmát írja ki. <strong>touch:</strong> üres fájlt hoz létre, vagy frissíti egy fájl időbélyegét.'
+  },
+  {
+    q:'Melyik Windows parancs töröl fájlt?',
+    opts:['ren','copy','del','dir'],ans:2,
+    exp:'A <code><strong>del</strong></code> parancs töröl egy vagy több fájlt Windows parancssorban. Pl. <code>del fajl.txt</code>.',
+    wrong_exp:'<strong>ren:</strong> fájl átnevezése. <strong>copy:</strong> fájl másolása. <strong>dir:</strong> könyvtár tartalmának listázása (Linux ls megfelelője Windowsban).'
+  },
+  {
+    q:'Mi a CPU fő feladata?',
+    opts:['Adatok tárolása','Kép megjelenítése','Utasítások feldolgozása','Hálózati kapcsolat biztosítása'],ans:2,
+    exp:'A <strong>CPU</strong> (Central Processing Unit) a számítógép "agya": program utasításokat olvas, dekódol és hajt végre. Elvégzi az aritmetikai és logikai műveleteket, vezérli a többi komponenst.',
+    wrong_exp:'<strong>Adattárolás:</strong> RAM és háttértár (HDD/SSD) feladata. <strong>Kép megjelenítése:</strong> GPU és videókártya feladata. <strong>Hálózati kapcsolat:</strong> hálózati kártya (NIC) feladata.'
+  },
+  {
+    q:'Melyik állítás igaz a RAM-ra?',
+    opts:['Nem illeszkedik az alaplapra','Ideiglenes adattárolásra szolgál','Csak SSD-vel együtt működik','Adatok végleges tárolására használható'],ans:1,
+    exp:'A <strong>RAM</strong> (Random Access Memory) ideiglenes, felejtő memória: a futó programok és adatok tárolására szolgál. Kikapcsoláskor az összes tartalma elvész.',
+    wrong_exp:'<strong>Nem illeszkedik az alaplapra:</strong> hamis — a RAM modulok DIMM foglalatban az alaplapra csatlakoznak. <strong>Csak SSD-vel együtt:</strong> hamis, független komponens. <strong>Végleges tárolás:</strong> az SSD/HDD feladata, nem a RAM-é.'
+  },
+  {
+    q:'Miért fontos a földelés számítógép szerelésekor?',
+    opts:['A hűtés javítása céljából','Az elektrosztatikus kisülés elkerülése érdekében','A BIOS védelmére','A tápfeszültség elleni védelem céljából'],ans:1,
+    exp:'Az <strong>elektrosztatikus kisülés</strong> (ESD – Electrostatic Discharge) tönkreteheti az érzékeny elektronikus alkatrészeket (CPU, RAM, GPU). Földeléssel (antisztatikus csukló, antisztatikus lap) ez elkerülhető.',
+    wrong_exp:'<strong>Hűtés javítása:</strong> a hőpaszta és ventilátor dolga. <strong>BIOS védelem:</strong> a BIOS-t nem az ESD ellen kell védeni szereléskor. <strong>Tápfeszültség ellen:</strong> a túlfeszültség-védelmet a tápegység és túlfeszültségvédő biztosítja.'
+  },
+  {
+    q:'Miért fontos a rendszeres hardver-karbantartás?',
+    opts:['Hibamegelőzés miatt','Gyorsabb bootidő érdekében','Garanciahosszabbítás miatt','A rendszer frissítéséhez'],ans:0,
+    exp:'A rendszeres karbantartás (portalanítás, hőpaszta csere, csatlakozók ellenőrzése) <strong>megelőzi a meghibásodásokat</strong>: a felgyülemlő por túlmelegedést, a meglazult csatlakozók kontakthibát okozhatnak.',
+    wrong_exp:'<strong>Gyorsabb boot:</strong> a bootidőt inkább az SSD és szoftver optimalizálás befolyásolja. <strong>Garanciahosszabbítás:</strong> a karbantartás nem hosszabbítja meg a gyári garanciát. <strong>Rendszerfrissítés:</strong> szoftveres feladat, nem hardver-karbantartás.'
+  },
+  {
+    q:'Mi a legmegfelelőbb módja a számítógép belső portalanításának?',
+    opts:['Ecset és alkohol','Vizes rongy','Sűrített levegő','Porszívó közvetlen használata'],ans:2,
+    exp:'A <strong>sűrített levegő</strong> (spray-es vagy kompresszoros) a leghatékonyabb és legbiztonságosabb módszer a számítógép belső portalanítására — nem okoz nedvességkárt és nem hagyja bent a port.',
+    wrong_exp:'<strong>Ecset és alkohol:</strong> csak speciális esetekben (pl. kontaktok tisztítása), portalanításra nem ideális. <strong>Vizes rongy:</strong> tilos elektronikán — áramütés és rövidzárlat veszélye. <strong>Porszívó közvetlen:</strong> sztatikus töltést kelthet, és túlságosan erős szívással megsértheti az alkatrészeket.'
+  },
+  {
+    q:'Mi a DHCP szolgáltatás feladata?',
+    opts:['Csomagok titkosítása','IP-címek automatikus kiosztása','Kapcsolatok naplózása','Domain nevek lefordítása'],ans:1,
+    exp:'A <strong>DHCP</strong> (Dynamic Host Configuration Protocol) automatikusan oszt ki IP-címet, alhálózati maszkot, alapértelmezett átjárót és DNS-kiszolgáló-címet a hálózatra csatlakozó eszközöknek.',
+    wrong_exp:'<strong>Csomagok titkosítása:</strong> IPSec, TLS feladata. <strong>Kapcsolatok naplózása:</strong> syslog, tűzfalnapló. <strong>Domain nevek lefordítása:</strong> DNS feladata.'
+  },
+  {
+    q:'Mi az Ethernet kábel tipikus csatlakozója?',
+    opts:['USB-C','HDMI','DisplayPort','RJ45'],ans:3,
+    exp:'Az Ethernet (UTP) hálózati kábel végén <strong>RJ45</strong> csatlakozó található — ez a szabványos 8 érintkezős hálózati csatlakozó, amelyet LAN portokba dugnak.',
+    wrong_exp:'<strong>USB-C:</strong> adatátviteli és töltési csatlakozó. <strong>HDMI:</strong> audió/videó csatlakozó monitorokhoz, TV-khez. <strong>DisplayPort:</strong> digitális videó csatlakozó.'
+  },
+  {
+    q:'Az IP-cím a hálózati modell melyik rétegéhez tartozik?',
+    opts:['Adatkapcsolati réteg','Fizikai réteg','Alkalmazási réteg','Hálózati réteg'],ans:3,
+    exp:'Az IP-cím a <strong>hálózati réteghez</strong> (OSI 3. réteg, TCP/IP: Internet réteg) tartozik. Az IP protokoll ezen a szinten kezeli a csomagok irányítását (routing) hálózatok között.',
+    wrong_exp:'<strong>Adatkapcsolati réteg (2.):</strong> MAC-cím és Ethernet keretek szintje. <strong>Fizikai réteg (1.):</strong> bitek, jelek, kábelek szintje. <strong>Alkalmazási réteg (7.):</strong> HTTP, FTP, DNS protokollok szintje.'
+  },
+  {
+    q:'Mit vizsgál a „ping" parancs?',
+    opts:['Sávszélességet','Hálózati elérhetőséget','Portszámokat','WiFi jelerősséget'],ans:1,
+    exp:'A <strong>ping</strong> ICMP Echo Request csomagokat küld egy célállomásnak és méri, hogy a válasz visszaér-e és mennyi idő alatt — így ellenőrizhető egy gép <strong>hálózati elérhetősége</strong> és a válaszidő (ms).',
+    wrong_exp:'<strong>Sávszélesség:</strong> iperf, speedtest mérőeszközök feladata. <strong>Portszámok:</strong> nmap, telnet, netstat vizsgálja. <strong>WiFi jelerősség:</strong> az OS WiFi állapotjelzője vagy iwconfig (Linux) mutatja.'
+  },
+  {
+    q:'Mit jelent a „phishing" kifejezés?',
+    opts:['Kémszoftverek elleni védelem','Adathalászat','Spam levelek törlését','Vírusok szelektálását'],ans:1,
+    exp:'A <strong>phishing</strong> (adathalászat) olyan megtévesztéses támadás, amelyben a támadó megbízható személynek vagy szervezetnek adja ki magát (hamis e-mail, weboldal) hogy érzékeny adatokat (jelszó, bankkártyaszám) szerezzen meg.',
+    wrong_exp:'<strong>Kémszoftver elleni védelem:</strong> anti-spyware szoftverek feladata. <strong>Spam törlése:</strong> spamszűrő feladata. <strong>Vírusok szelektálása:</strong> vírusirtó szoftver feladata.'
+  },
+  {
+    q:'Mi jellemzi leggyakrabban az IoT-eszközöket?',
+    opts:['Csak helyi hálózaton működnek','Mindig vezetéken kapcsolódnak a hálózathoz','Hálózaton kommunikálnak és adatokat gyűjtenek','Nem igényelnek hálózati kapcsolatot'],ans:2,
+    exp:'Az <strong>IoT</strong> (Internet of Things) eszközök — mint okos otthon eszközök, szenzorok, ipari berendezések — éppen az a jellemzőjük, hogy hálózaton (WiFi, Bluetooth, Zigbee, mobilnet stb.) kommunikálnak egymással és a felhővel, és adatokat gyűjtenek, továbbítanak.',
+    wrong_exp:'<strong>Csak helyi hálózat:</strong> hamis — sok IoT eszköz interneten keresztül felhőszolgáltatással kommunikál. <strong>Mindig vezékes:</strong> hamis — a legtöbb IoT eszköz WiFi, Bluetooth vagy egyéb vezeték nélküli protokollt használ. <strong>Nem kell hálózat:</strong> hamis — a hálózati kapcsolat az IoT alapfeltétele.'
+  },
+  {
+    q:'Miért gyorsabb jellemzően az NVMe SSD?',
+    opts:['PCIe buszon csatlakozik','Mert cache nélkül működik','Mert kisebb a fizikai mérete','A kisebb fogyasztás miatt'],ans:0,
+    exp:'Az <strong>NVMe</strong> (Non-Volatile Memory Express) SSD-k a <strong>PCIe buszon</strong> keresztül csatlakoznak közvetlenül az alaplaphoz, amely sokkal nagyobb sávszélességet biztosít, mint a SATA interfész (PCIe 4.0 x4: ~7 GB/s vs SATA: ~600 MB/s).',
+    wrong_exp:'<strong>Cache nélkül:</strong> hamis — sok NVMe SSD rendelkezik cache-sel. <strong>Kisebb méret:</strong> a fizikai méret (M.2 form factor) nem a sebességért felelős. <strong>Kisebb fogyasztás:</strong> ez nem a sebesség oka; az NVMe-k gyakran több energiát fogyasztanak, mint a SATA SSD-k.'
+  },
+  {
+    q:'Milyen IP-konfiguráció eredményez csak helyi hálózaton működő kommunikációt?',
+    opts:['Hibás MAC-cím','Túl magas MTU','Hiányzó vagy rossz alapértelmezett átjáró','Hiányzó DNS'],ans:2,
+    exp:'Ha az <strong>alapértelmezett átjáró</strong> (default gateway) hiányzik vagy helytelen, a gép képes kommunikálni a saját alhálózatán belüli eszközökkel, de az internetre vagy más hálózatokra irányuló csomagokat nem tudja hova küldeni — csak helyi kommunikáció lehetséges.',
+    wrong_exp:'<strong>Hibás MAC-cím:</strong> a kommunikációt teljesen megakadályozná, nem csak az internetet. <strong>Túl magas MTU:</strong> csomagtöredezettségi problémákat okoz, de nem zárja ki az internetes kommunikációt. <strong>Hiányzó DNS:</strong> névfeloldás nem működik, de IP-cím alapján az internet elérhető marad.'
+  },
+  {
+    q:'Mi történik, ha le van tiltva a hardveres virtualizáció?',
+    opts:['Hypervisor csak szoftveres emulációt használ','A virtuális gépek gyorsabbak lesznek','Virtuális gép futtatható egy virtuális gépen','A PCIe passthrough lehetséges lesz'],ans:0,
+    exp:'Ha a hardveres virtualizáció (Intel VT-x / AMD-V) le van tiltva a BIOS-ban, a hypervisor nem tud hardveres segítséggel hatékony virtualizációt végezni — helyette <strong>szoftveres emulációra</strong> kényszerül, amely lassabb és korlátosabb.',
+    wrong_exp:'<strong>Gyorsabb VM-ek:</strong> épp ellenkezőleg — hardveres virtualizáció nélkül a VM-ek lassabbak. <strong>Nested virtualizáció:</strong> ez is hardveres virtualizáción alapul. <strong>PCIe passthrough:</strong> ez is hardveres virtualizációt (IOMMU/VT-d) igényel.'
+  },
+  {
+    q:'Mi a konténer elsődleges előnye egy VM-hez képest azonos hoston?',
+    opts:['Más típusú operációs rendszer is futtatható','Nincs előnye','A közös kernel miatt kisebb az overhead','Erősebb izoláció, mert minden konténer külön operációs rendszer futtat'],ans:2,
+    exp:'A konténerek a host OS <strong>kernelét megosztják</strong> egymás között, így nem kell külön teljes operációs rendszert futtatni minden példányhoz. Ez drasztikusan csökkenti a memóriaigényt és az indítási időt a VM-ekhez képest.',
+    wrong_exp:'<strong>Más OS futtatható:</strong> ez a VM előnye, nem a konténeré — konténer csak a host kernelével kompatibilis OS-t futtathat. <strong>Nincs előnye:</strong> hamis. <strong>Erősebb izoláció:</strong> épp fordítva — a VM-ek erősebben izoláltak, mert saját kernelt futtatnak.'
+  },
+  {
+    q:'Linuxon melyik jel kéri a folyamatot a szabályos leállásra?',
+    opts:['SIGSTOP','SIGKILL','SIGTERM','SIGHUP'],ans:2,
+    exp:'A <strong>SIGTERM</strong> (signal 15) a "kérés a szabályos leállásra" — a folyamat elkaphatja, kezelheti, és rendezett módon zárhat le (fájlok mentése, erőforrások felszabadítása). Ez a <code>kill</code> parancs alapértelmezett jele.',
+    wrong_exp:'<strong>SIGSTOP:</strong> a folyamatot felfüggeszti (szünetelteti), nem állítja le. <strong>SIGKILL:</strong> azonnali, kényszerített leállítás — a folyamat nem kezelheti, nincs takarítási lehetőség. <strong>SIGHUP:</strong> hagyományosan terminál lecsatlakozást jelez, sok daemon esetén konfiguráció-újratöltést vált ki.'
+  },
+  {
+    q:'Mi a mai jó gyakorlat webkiszolgálón?',
+    opts:['Minden verzió engedélyezése','HTTPS tiltása','TLS 1.2 és 1.3 engedélyezése, régi verziók tiltása','Csak TLS 1.0 támogatása a kompatibilitásért'],ans:2,
+    exp:'A mai biztonsági jó gyakorlat: <strong>TLS 1.2 és TLS 1.3</strong> engedélyezése, az elavult SSL 3.0, TLS 1.0 és TLS 1.1 tiltása — ezekben kritikus sérülékenységek találhatók (POODLE, BEAST stb.).',
+    wrong_exp:'<strong>Minden verzió engedélyezése:</strong> súlyos biztonsági kockázat — a régi protokollok sérülékenyek. <strong>HTTPS tiltása:</strong> elfogadhatatlan, az adatforgalom titkosítatlan lenne. <strong>Csak TLS 1.0:</strong> a TLS 1.0 elavult és sebezhető, a legtöbb böngésző már nem is támogatja.'
+  },
+  {
+    q:'Miért nem backup a RAID?',
+    opts:['Mert lassabb','Nem véd törlés, adatkárosodás ellen','Mert drága','Mert hiba esetén nem hozzáférhető'],ans:1,
+    exp:'A RAID (Redundant Array of Independent Disks) véd a <em>fizikai meghajtó meghibásodása</em> ellen, de <strong>nem véd</strong> az adatok véletlen törlése, ransomware, szoftverhibák vagy adatkárosodás ellen — ezek a RAID minden tagjára egyidejűleg hatnak. A valódi backup elkülönített, offline másolat.',
+    wrong_exp:'<strong>Lassabb:</strong> a RAID 0 például gyorsabb is lehet. <strong>Drága:</strong> nem ez az elsődleges ok. <strong>Hiba esetén nem hozzáférhető:</strong> hamis — pl. RAID 1 meghajtóhiba esetén is üzemel.'
+  },
+  {
+    q:'Miért fontos egy szerver eseménynaplóinak rotálása?',
+    opts:['Megnöveli a sávszélességet','Csökkenti a RAM-igényt','Megakadályozza a tároló telítődését','Gyorsítja a CPU-t'],ans:2,
+    exp:'A naplórotálás (log rotation) rendszeresen archiválja és tömöríti a régi naplófájlokat, és üres naplófájlt indít — így <strong>megakadályozza, hogy a naplók betöltsék a teljes tárhelyet</strong>, ami a szerver leállásához vezet.',
+    wrong_exp:'<strong>Sávszélesség növelése:</strong> a naplórotálásnak semmi köze a hálózathoz. <strong>RAM csökkentése:</strong> a naplók lemezen vannak, nem RAM-ban. <strong>CPU gyorsítása:</strong> a naplórotálás nem befolyásolja a CPU teljesítményét.'
+  },
+  {
+    q:'Miért kell hőpaszta a CPU és hűtő közé?',
+    opts:['Rögzíti a hűtőt mechanikusan, ha rögzítők elengednének','A mikroszkopikus hézagokat kitölti, javítva a hőátadást','Villamos szigetelésre szolgál','Csökkenti a ventilátor rezgését, így annak zaját'],ans:1,
+    exp:'A CPU lapkája és a hűtő felszíne mikroszkopikus szinten érdes — köztük levegőrések keletkeznének, amelyek rossz hővezetők. A <strong>hőpaszta</strong> ezeket a hézagokat kitölti, és lényegesen javítja a hőátadást a CPU és a hűtő között.',
+    wrong_exp:'<strong>Mechanikus rögzítés:</strong> a hűtőt a rögzítőkeretek/csavarok tartják. <strong>Villamos szigetelés:</strong> egyes hőpaszták valójában vezető anyagok — erre nem kell törekedni, de ez nem a célja. <strong>Ventilátor rezgése:</strong> a hőpaszta a lapkán van, nem a ventilátor csapágyainál.'
+  },
+  {
+    q:'Hogyan viselkednek általában a PCIe kártyák különböző, más verziójú foglalatokban?',
+    opts:['A verzió egyáltalán nem befolyásolja a sávszélességet','Visszafelé kompatibilisek: a lassabb közös verzió és sávszélesség szerint működnek','Nem kompatibilisek, csak azonos verzióval működnek','Csak előrefelé kompatibilisek újabb foglalatban'],ans:1,
+    exp:'A PCIe szabvány <strong>visszafelé és előrefelé is kompatibilis</strong>: egy PCIe 4.0 kártya működik PCIe 3.0 foglalatban (és fordítva), de a kommunikáció a lassabb, közös szabvány sávszélességén zajlik.',
+    wrong_exp:'<strong>Verzió nem befolyásolja:</strong> hamis — minden generáció duplázza az előző sávszélességét, tehát igenis számít. <strong>Nem kompatibilisek:</strong> hamis — a PCIe egyik legfontosabb tulajdonsága éppen a visszafelé kompatibilitás. <strong>Csak előrefelé:</strong> hamis — mindkét irányban kompatibilis.'
+  }
+];
+
+var answered=new Array(QS.length).fill(false);
+var scores=new Array(QS.length).fill(null);
+
+function updScore(){
+  var ok=scores.filter(function(s){return s===true;}).length;
+  var no=scores.filter(function(s){return s===false;}).length;
+  var rem=QS.length-ok-no;
+  document.getElementById('sc-ok').textContent=ok+' helyes';
+  document.getElementById('sc-no').textContent=no+' helytelen';
+  document.getElementById('sc-rem').textContent=rem+' maradt';
+  document.getElementById('prog').style.width=((ok+no)/QS.length*100)+'%';
+  if(ok+no===QS.length){
+    var r=document.getElementById('result');r.style.display='block';
+    var pct=Math.round(ok/QS.length*100),title,sub;
+    if(pct>=90){title='🎉 Kiváló! '+ok+'/25';sub='Szinte hibátlan — gratulálunk!';}
+    else if(pct>=70){title='👍 Jó munka! '+ok+'/25';sub='Szilárd tudás, érdemes átismételni a hibásakat.';}
+    else if(pct>=50){title='😊 Megfelelt: '+ok+'/25';sub='Az alapok megvannak, de van fejlődési lehetőség.';}
+    else{title='📚 '+ok+'/25 — Még tanulni kell!';sub='Nézd át a magyarázatokat és próbáld újra!';}
+    document.getElementById('rtitle').textContent=title;
+    document.getElementById('rsub').textContent=sub;
+    r.scrollIntoView({behavior:'smooth',block:'center'});
+  }
+}
+
+function showExp(qi,isOk){
+  var q=QS[qi],d=document.getElementById('exp-'+qi);
+  d.className='exp show '+(isOk?'eok':'eno');
+  var body=isOk?q.exp:q.wrong_exp+'<div class="ws">💡 <strong>Helyes válasz:</strong> '+q.exp+'</div>';
+  if(isOk&&q.wrong_exp)body+='<div class="ws"><strong>Miért tévesek a többi válaszok?</strong><br><br>'+q.wrong_exp+'</div>';
+  d.innerHTML='<div class="exph">'+(isOk?'✓ Helyes!':'✗ Helytelen')+'</div><div class="expb">'+body+'</div>';
+}
+
+function chkSingle(qi,oi){
+  if(answered[qi])return;
+  answered[qi]=true;
+  var q=QS[qi],opts=document.getElementById('opts-'+qi).querySelectorAll('.opt');
+  opts.forEach(function(o){o.classList.add('locked');});
+  var ok=oi===q.ans;
+  opts[oi].classList.add(ok?'correct':'wrong');
+  opts[oi].querySelector('.oic').textContent=ok?'✓':'✗';
+  if(!ok){opts[q.ans].classList.add('reveal');opts[q.ans].querySelector('.oic').textContent='✓';}
+  scores[qi]=ok;showExp(qi,ok);updScore();
+}
+
+function render(){
+  var list=document.getElementById('qlist');
+  list.innerHTML='';
+  QS.forEach(function(q,qi){
+    var card=document.createElement('div');
+    card.className='card';
+    var inner='<div class="qnum">'+(qi+1)+'. feladat</div>';
+    inner+='<div class="qtext">'+q.q+'</div>';
+    inner+='<div class="opts" id="opts-'+qi+'">';
+    q.opts.forEach(function(o,oi){
+      var letter=String.fromCharCode(97+oi);
+      inner+='<div class="opt" onclick="chkSingle('+qi+','+oi+')" id="opt-'+qi+'-'+oi+'"><span class="oic">'+letter+')</span><span>'+o+'</span></div>';
+    });
+    inner+='</div><div class="exp" id="exp-'+qi+'"></div>';
+    card.innerHTML=inner;
+    list.appendChild(card);
+  });
+}
+
+function restart(){
+  answered=new Array(QS.length).fill(false);
+  scores=new Array(QS.length).fill(null);
+  document.getElementById('result').style.display='none';
+  updScore();render();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+render();updScore();
+</script>
+</body>
+</html>
